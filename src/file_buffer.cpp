@@ -74,7 +74,8 @@ void write_buffer(const fs::path& filename, const char* buffer, std::size_t size
 {
     std::ofstream os(filename, std::ios::out | std::ios::binary);
     if(os.fail())
-        MIGRAPHX_THROW("Failure opening file: " + filename);
+        MIGRAPHX_THROW("Failure opening file: " + filename.string() +
+                       " (check that the directory exists and you have write permissions)");
     os.write(buffer, size);
     if(os.bad())
         MIGRAPHX_THROW("Error writing file: " + filename);

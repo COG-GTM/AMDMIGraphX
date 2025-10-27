@@ -454,15 +454,15 @@ struct mlir_program
     }
 
     using attribute_t       = std::variant<std::nullptr_t,
-                                           std::uint64_t,
-                                           unsigned char,
-                                           bool,
-                                           double,
-                                           std::string,
-                                           value,
-                                           std::vector<value>,
-                                           MlirType,
-                                           MlirAttribute>;
+                                     std::uint64_t,
+                                     unsigned char,
+                                     bool,
+                                     double,
+                                     std::string,
+                                     value,
+                                     std::vector<value>,
+                                     MlirType,
+                                     MlirAttribute>;
     using named_attribute_t = std::pair<std::string_view, attribute_t>;
 
     MlirNamedAttribute name_attribute(const named_attribute_t& na) const
@@ -1282,6 +1282,11 @@ void dump_mlir_to_mxr(module m,
                       const std::vector<instruction_ref>& inputs,
                       const fs::path& location)
 {
+    if(location.empty() or not fs::exists(location) or not fs::is_directory(location))
+    {
+        return;
+    }
+
     static std::mutex mutex;
     const std::lock_guard<std::mutex> lock(mutex);
 

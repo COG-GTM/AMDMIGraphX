@@ -316,7 +316,7 @@ struct mlir_compiler : compiler<mlir_compiler>
 
         auto shapes = to_shapes(ins->inputs());
         auto* smod  = ins->module_inputs().front();
-        if(not mxr_loc.empty())
+        if(not mxr_loc.empty() and fs::exists(mxr_loc) and fs::is_directory(mxr_loc))
         {
             dump_mlir_to_mxr(*smod, ins->inputs(), mxr_loc);
         }
