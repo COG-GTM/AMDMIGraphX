@@ -827,6 +827,9 @@ struct find_mlir_fused_geg_ops
            }))
             return;
 
+        if(second_gemm_inputs[0] != elemwise_ins && !reaches(elemwise_ins, second_gemm_inputs[0]))
+            return;
+
         std::unordered_map<instruction_ref, instruction_ref> map_ins;
         module_ref mm =
             mpm.create_module("mlir_" + elemwise_ins->module_inputs().front()->name() + "_geg");
