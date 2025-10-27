@@ -164,15 +164,21 @@ struct dnnl_op : auto_register_op<Derived>
     }
     static std::string impl(const Primitive& prim)
     {
-        auto desc       = prim.get_primitive_desc();
-        const char* str = nullptr;
+        auto desc = prim.get_primitive_desc();
 #ifdef MIGRAPHX_ENABLE_ZENDNN
+        const char* str = nullptr;
         zendnn_primitive_desc_query(
             desc, zendnn_query_impl_info_str, 0, reinterpret_cast<void*>(&str));
-#else
-        dnnl_primitive_desc_query(desc, dnnl_query_impl_info_str, 0, reinterpret_cast<void*>(&str));
-#endif
         return str == nullptr ? "" : str;
+#else
+#if DNNL_VERSION_MAJOR >= 3
+        return desc.impl_info_str();
+#else
+        const char* str = nullptr;
+        dnnl_primitive_desc_query(desc, dnnl_query_impl_info_str, 0, reinterpret_cast<void*>(&str));
+        return str == nullptr ? "" : str;
+#endif
+#endif
     }
     // Map arg index to arg in dnnl
     std::vector<int> arg_map(int size) const
@@ -338,6 +344,7 @@ struct dnnl_op : auto_register_op<Derived>
                 MIGRAPHX_THROW(name +
                                ": Memory descriptor has changed for: " + std::to_string(p.first));
             }
+#if DNNL_VERSION_MAJOR < 3
             // Check post_ops args are correct
             auto pos             = prim_attr.get_post_ops();
             auto prim_input_size = inputs.size() - this->get_extra_post_op_args();
@@ -385,6 +392,7 @@ struct dnnl_op : auto_register_op<Derived>
                     MIGRAPHX_THROW(mesg + "Failed to get post ops argument " + ": " + e.what());
                 }
             }
+#endif
 #endif
             std::unordered_map<int, dnnl::memory> m;
             m[MIGRAPHX_DNNL_PREFIX(ARG_DST)] =

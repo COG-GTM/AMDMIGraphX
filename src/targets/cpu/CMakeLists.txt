@@ -64,6 +64,13 @@ if(MIGRAPHX_ENABLE_ZENDNN)
     find_library(BLIS_LIB blis)
 else()
     find_package(dnnl REQUIRED)
+    if(dnnl_VERSION)
+        message(STATUS "Found OneDNN version: ${dnnl_VERSION}")
+        if(dnnl_VERSION VERSION_LESS "3.0")
+            message(STATUS "OneDNN version is < 3.0, using legacy C API paths")
+        endif()
+    endif()
+
 endif()
 
 rocm_clang_tidy_check(migraphx_cpu)
