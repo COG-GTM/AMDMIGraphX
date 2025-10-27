@@ -826,6 +826,10 @@ struct find_mlir_fused_geg_ops
                return i != elemwise_ins and reaches(elemwise_ins, i);
            }))
             return;
+        
+        if(second_gemm_inputs[0] != elemwise_ins && !reaches(elemwise_ins, second_gemm_inputs[0])) {
+            return;  // Reject invalid pattern
+        }
 
         std::unordered_map<instruction_ref, instruction_ref> map_ins;
         module_ref mm =
