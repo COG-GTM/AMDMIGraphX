@@ -463,22 +463,22 @@ bool is_pointwise_op_supported_by_mlir(const instruction& i)
     }
     const std::initializer_list<std::string> any_type_ops = {"@literal", "@param", "@return"};
     const std::initializer_list<std::string> no_bool_ops  = {
-        "convolution",
-        "quant_convolution",
-        "dot",
-        "quant_dot",
-        "add",
-        "clip",
-        "relu",
-        "sub",
-        "mul",
-        "div",
-        "pow",
-        "where",
-        "quantizelinear",
-        "dequantizelinear",
-        "abs",
-        "neg",
+         "convolution",
+         "quant_convolution",
+         "dot",
+         "quant_dot",
+         "add",
+         "clip",
+         "relu",
+         "sub",
+         "mul",
+         "div",
+         "pow",
+         "where",
+         "quantizelinear",
+         "dequantizelinear",
+         "abs",
+         "neg",
     };
     const std::initializer_list<std::string> fp_only_ops = {
         "ceil",
@@ -825,6 +825,9 @@ struct find_mlir_fused_geg_ops
         if(std::any_of(second_gemm_inputs.begin(), second_gemm_inputs.end(), [&](const auto& i) {
                return i != elemwise_ins and reaches(elemwise_ins, i);
            }))
+            return;
+
+        if(second_gemm_inputs[0] != elemwise_ins && !reaches(elemwise_ins, second_gemm_inputs[0]))
             return;
 
         std::unordered_map<instruction_ref, instruction_ref> map_ins;
