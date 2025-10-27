@@ -318,7 +318,16 @@ struct mlir_compiler : compiler<mlir_compiler>
         auto* smod  = ins->module_inputs().front();
         if(not mxr_loc.empty())
         {
-            dump_mlir_to_mxr(*smod, ins->inputs(), mxr_loc);
+            if(not fs::exists(mxr_loc) or not fs::is_directory(mxr_loc))
+            {
+                std::cerr << "Warning: MIGRAPHX_MLIR_DUMP_TO_MXR path does not exist or is not a "
+                             "directory: "
+                          << mxr_loc << ". Skipping MLIR dump." << std::endl;
+            }
+            else
+            {
+                dump_mlir_to_mxr(*smod, ins->inputs(), mxr_loc);
+            }
         }
         if(not mlir_loc.empty())
         {
