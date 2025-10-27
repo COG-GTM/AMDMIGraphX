@@ -1852,6 +1852,33 @@ TEST_CASE(dot_add_dot_square)
     EXPECT(p1.sort() == p2.sort());
 }
 
+TEST_CASE(dot_add_dot_invalid_order)
+{
+    migraphx::shape s1{migraphx::shape::float_type, {2, 3}};
+    migraphx::shape s2{migraphx::shape::float_type, {3, 4}};
+    migraphx::shape s3{migraphx::shape::float_type, {2, 4}};
+    migraphx::shape s4{migraphx::shape::float_type, {2, 4}};
+    migraphx::program p1;
+    {
+        auto* mm  = p1.get_main_module();
+        auto a    = mm->add_parameter("a", s1);
+        auto b    = mm->add_parameter("b", s2);
+        auto x    = mm->add_parameter("x", s3);
+        auto y    = mm->add_parameter("y", s4);
+        auto dot1 = mm->add_instruction(migraphx::make_op("dot"), a, b); // {2,4}
+        auto add  = add_pointwise(p1, "main:pointwise0", {dot1, x}, single_pointwise("add")); // {2,4}
+        
+        auto dot2 = mm->add_instruction(migraphx::make_op("dot"), y, add); // {2,4}
+        mm->add_return({dot2});
+    }
+    
+    migraphx::program p1_orig = p1;
+    
+    run_pass(p1);
+    
+    EXPECT(p1.sort() == p1_orig.sort());
+}
+
 TEST_CASE(dot_mul_dot)
 {
     migraphx::shape s1{migraphx::shape::float_type, {3, 3}};
