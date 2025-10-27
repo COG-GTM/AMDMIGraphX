@@ -370,6 +370,9 @@ else()
     add_library(msgpack-cxx ALIAS msgpackc-cxx)
 endif()
 target_link_libraries(migraphx PRIVATE msgpack-cxx)
+if(NOT WIN32)
+    target_link_libraries(migraphx PRIVATE "-Wl,--exclude-libs,ALL")
+endif()
 # Make this available to the tests
 target_link_libraries(migraphx INTERFACE $<BUILD_INTERFACE:msgpack-cxx>)
 
