@@ -463,22 +463,22 @@ bool is_pointwise_op_supported_by_mlir(const instruction& i)
     }
     const std::initializer_list<std::string> any_type_ops = {"@literal", "@param", "@return"};
     const std::initializer_list<std::string> no_bool_ops  = {
-        "convolution",
-        "quant_convolution",
-        "dot",
-        "quant_dot",
-        "add",
-        "clip",
-        "relu",
-        "sub",
-        "mul",
-        "div",
-        "pow",
-        "where",
-        "quantizelinear",
-        "dequantizelinear",
-        "abs",
-        "neg",
+         "convolution",
+         "quant_convolution",
+         "dot",
+         "quant_dot",
+         "add",
+         "clip",
+         "relu",
+         "sub",
+         "mul",
+         "div",
+         "pow",
+         "where",
+         "quantizelinear",
+         "dequantizelinear",
+         "abs",
+         "neg",
     };
     const std::initializer_list<std::string> fp_only_ops = {
         "ceil",
@@ -788,6 +788,7 @@ struct find_mlir_fused_geg_ops
 {
     mlir_mode conv_mode = mlir_mode::none;
     mlir_mode dot_mode  = mlir_mode::none;
+    context* ctx        = nullptr;
 
     /*
      * Matches:
@@ -807,6 +808,28 @@ struct find_mlir_fused_geg_ops
 
     void apply(module_pass_manager& mpm, const match::matcher_result& r) const
     {
+        if(ctx != nullptr)
+        {
+            const auto& device_name = ctx->get_current_device().get_gfx_name();
+            const bool is_navi3x =
+                starts_with(device_name, "gfx11") or starts_with(device_name, "gfx12");
+
+            if(is_navi3x)
+            {
+                auto check_fp32 = [](instruction_ref ins) {
+                    return std::any_of(ins->inputs().begin(), ins->inputs().end(), [](auto input) {
+                        return input->get_shape().type() == shape::type_t::float_type;
+                    });
+                };
+
+                if(check_fp32(r.result) or check_fp32(r.instructions["elemwise"]) or
+                   check_fp32(r.instructions["first_gemm_based_op"]))
+                {
+                    return;
+                }
+            }
+        }
+
         auto second_gemm_ins = r.result;
         auto elemwise_ins    = r.instructions["elemwise"];
         auto first_gemm_ins  = r.instructions["first_gemm_based_op"];
@@ -1452,7 +1475,8 @@ void fuse_mlir::apply(module_pass_manager& mpm) const
         match::find_matches(
             mpm,
             find_mlir_fused_geg_ops{.conv_mode = get_mode("fused_convolution", mlir_mode::fast),
-                                    .dot_mode  = get_mode("fused_dot", mlir_mode::fast)});
+                                    .dot_mode  = get_mode("fused_dot", mlir_mode::fast),
+                                    .ctx       = ctx});
         mpm.run_pass(dead_code_elimination{});
     }
 
