@@ -216,10 +216,6 @@ def run():
     if (repeat_count == 0 or repeat_count == float('inf') or not repeat_count):
         raise Exception("REPEAT COUNT CANNOT BE ZERO/INFINITY/NULL")
     run_args = args.run
-    #configurations
-    configs = '--hip-trace --roctx-trace --flush-rate 10ms --timestamp on'
-    output_dir = f"-d {args.out}"
-    executable = f"/opt/rocm/bin/migraphx-driver roctx {run_args}"
     cmd = [
         'rocprof',
         '--hip-trace', '--roctx-trace', '--flush-rate', '10ms',
@@ -278,7 +274,8 @@ def main():
         all_dirs = sorted(glob.glob(os.path.join(os.getcwd(), '*', '*/')),
                          key=os.path.getmtime, reverse=True)
         out_path = all_dirs[:args.repeat]
-        print(f"\nFOLLOWING PATHS WILL BE PARSED:\n{'\n'.join(out_path)}")
+        paths_str = '\n'.join(out_path)
+        print(f"\nFOLLOWING PATHS WILL BE PARSED:\n{paths_str}")
         df_tot = pd.DataFrame()
         tot_time = []
         max_kernel_info_list = []
