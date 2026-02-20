@@ -96,9 +96,7 @@ def parse_input_args():
 
 
 def get_image_list_in_dir(dir):
-    proc = subprocess.run("ls", shell=True, stdout=subprocess.PIPE, cwd=dir)
-    fileList = proc.stdout.decode().split('\n')
-    fileList
+    fileList = os.listdir(dir)
     return fileList
 
 

@@ -26,7 +26,9 @@
 
 import json
 import argparse
+import glob
 import os
+import subprocess
 from sys import argv as sysargs
 from sys import version_info as python_version
 from sys import exit as sys_exit
@@ -218,9 +220,15 @@ def run():
     configs = '--hip-trace --roctx-trace --flush-rate 10ms --timestamp on'
     output_dir = f"-d {args.out}"
     executable = f"/opt/rocm/bin/migraphx-driver roctx {run_args}"
-    process_args = configs + ' ' + output_dir + ' ' + executable
+    cmd = [
+        'rocprof',
+        '--hip-trace', '--roctx-trace', '--flush-rate', '10ms',
+        '--timestamp', 'on',
+        '-d', args.out,
+        '/opt/rocm/bin/migraphx-driver', 'roctx', run_args
+    ]
     for i in range(repeat_count):
-        os.system('rocprof ' + process_args)
+        subprocess.run(cmd, check=True)
     print("RUN COMPLETE.")
 
 
@@ -254,18 +262,23 @@ def main():
         rpd_path = '/tmp/rocm-profile-data/rocmProfileData/'
         if not os.path.exists(rpd_path):
             print("rocmProfileData DOES NOT EXIST. CLONING...")
-            os.system(
-                f"git clone https://github.com/ROCmSoftwarePlatform/rocmProfileData.git {rpd_path}"
+            subprocess.run(
+                ['git', 'clone',
+                 'https://github.com/ROCmSoftwarePlatform/rocmProfileData.git',
+                 rpd_path],
+                check=True
             )
         os.chdir(rpd_path + "rocpd_python/")
-        os.system(python_bin + ' -m pip install --upgrade pip')
-        os.system(python_bin + ' setup.py install')
+        subprocess.run([python_bin, '-m', 'pip', 'install', '--upgrade', 'pip'],
+                       check=True)
+        subprocess.run([python_bin, 'setup.py', 'install'], check=True)
         os.chdir(curr)
         run()
         os.chdir(curr + f"/{args.out}/")
-        out_path = os.popen(f"ls -td $PWD/*/*/ | head -{args.repeat}").read()
-        print(f"\nFOLLOWING PATHS WILL BE PARSED:\n{out_path}")
-        out_path = out_path.splitlines()
+        all_dirs = sorted(glob.glob(os.path.join(os.getcwd(), '*', '*/')),
+                         key=os.path.getmtime, reverse=True)
+        out_path = all_dirs[:args.repeat]
+        print(f"\nFOLLOWING PATHS WILL BE PARSED:\n{'\n'.join(out_path)}")
         df_tot = pd.DataFrame()
         tot_time = []
         max_kernel_info_list = []
@@ -273,11 +286,19 @@ def main():
             path = path.strip('\n')
             print("\nPARSING OUTPUT PATH: " + path)
             os.chdir(path)
-            os.system(
-                f"{python_bin} -m rocpd.rocprofiler_import --ops_input_file hcc_ops_trace.txt --api_input_file hip_api_trace.txt --roctx_input_file roctx_trace.txt trace.rpd"
+            subprocess.run(
+                [python_bin, '-m', 'rocpd.rocprofiler_import',
+                 '--ops_input_file', 'hcc_ops_trace.txt',
+                 '--api_input_file', 'hip_api_trace.txt',
+                 '--roctx_input_file', 'roctx_trace.txt',
+                 'trace.rpd'],
+                check=True
             )
-            os.system(
-                f"{python_bin} {rpd_path}/rpd2tracing.py trace.rpd trace.json")
+            subprocess.run(
+                [python_bin, f'{rpd_path}/rpd2tracing.py',
+                 'trace.rpd', 'trace.json'],
+                check=True
+            )
             os.chdir(curr)
             df, total_time, path_max_kernel_info = parse(path + "trace.json")
             max_kernel_info_list.append(path_max_kernel_info)

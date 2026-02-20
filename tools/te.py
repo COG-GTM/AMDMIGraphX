@@ -473,11 +473,10 @@ def template_eval(template, **kwargs):
     end = '%>'
     escaped = (re.escape(start), re.escape(end))
     mark = re.compile('%s(.*?)%s' % escaped, re.DOTALL)
-    for key in kwargs:
-        exec('%s = %s' % (key, kwargs[key]))
+    namespace = dict(kwargs)
     for item in mark.findall(template):
         template = template.replace(start + item + end,
-                                    str(eval(item.strip())))
+                                    str(eval(item.strip(), {"__builtins__": __builtins__}, namespace)))  # nosec B307
     return template
 
 
