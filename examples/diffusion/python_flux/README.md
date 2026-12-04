@@ -12,7 +12,7 @@ pip install -r torch_requirements.txt -r requirements.txt
 
 Login to Huggingface:
 ```
-huggingface-cli login
+hf auth login
 ```
 
 ## Generate Image

@@ -47,9 +47,9 @@ beautifulsoup4==4.12.3
     # via pydata-sphinx-theme
 breathe==4.35.0
     # via rocm-docs-core
-certifi==2024.7.4
+certifi==2026.10.18
     # via requests
-cffi==1.16.0
+cffi==2.0.0
     # via
     #   cryptography
     #   pynacl
@@ -61,7 +61,7 @@ click==8.1.7
     #   sphinx-external-toc
 comm==0.2.2
     # via ipykernel
-cryptography==44.0.1
+cryptography==50.0.0
     # via pyjwt
 debugpy==1.8.12
     # via ipykernel
@@ -85,7 +85,7 @@ fastjsonschema==2.20.0
     #   rocm-docs-core
 gitdb==4.0.11
     # via gitpython
-gitpython==3.1.43
+gitpython==3.2.1
     # via rocm-docs-core
 greenlet==3.1.1
     # via sqlalchemy
@@ -119,7 +119,7 @@ jupyter-client==8.6.3
     # via
     #   ipykernel
     #   nbclient
-jupyter-core==5.7.2
+jupyter-core==5.8.1
     # via
     #   ipykernel
     #   jupyter-client
@@ -186,7 +186,7 @@ pygments==2.18.0
     #   ipython
     #   pydata-sphinx-theme
     #   sphinx
-pyjwt[crypto]==2.8.0
+pyjwt[crypto]==2.15.1
     # via pygithub
 pynacl==1.5.0
     # via pygithub
@@ -223,7 +223,7 @@ smmap==5.0.1
     # via gitdb
 snowballstemmer==2.2.0
     # via sphinx
-soupsieve==2.5
+soupsieve==2.8.4
     # via beautifulsoup4
 sphinx==7.4.7
     # via
@@ -270,7 +270,7 @@ tabulate==0.9.0
     # via jupyter-cache
 tomli==2.0.1
     # via sphinx
-tornado==6.5.1
+tornado==6.5.9
     # via
     #   ipykernel
     #   jupyter-client
@@ -284,7 +284,7 @@ traitlets==5.14.3
     #   matplotlib-inline
     #   nbclient
     #   nbformat
-typing-extensions==4.12.2
+typing-extensions==4.13.2
     # via
     #   ipython
     #   myst-nb
@@ -292,7 +292,7 @@ typing-extensions==4.12.2
     #   pygithub
     #   referencing
     #   sqlalchemy
-urllib3==2.5.0
+urllib3==2.8.0
     # via
     #   pygithub
     #   requests
