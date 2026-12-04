@@ -58,10 +58,15 @@ updates:
       github-actions-minor-patch:
         update-types: ["minor", "patch"]
   - package-ecosystem: "docker"
-    directory: "/"
+    directories:
+      - "/"
+      - "/tools/docker"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       docker-minor-patch:
         update-types: ["minor", "patch"]
