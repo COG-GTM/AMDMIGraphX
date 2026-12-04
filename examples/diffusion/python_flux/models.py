@@ -23,6 +23,7 @@
 #####################################################################################
 
 import os
+import types
 import torch
 from transformers import (CLIPTokenizer, T5TokenizerFast, CLIPTextModel,
                           T5EncoderModel)
@@ -361,6 +362,21 @@ def single_transformer_block_clip_wrapper(fn):
     return new_forward
 
 
+def use_exportable_rms_norm(model):
+    # torch.onnx.export (TorchScript) cannot export aten::rms_norm, used by
+    # diffusers >= 0.35 through torch.nn.RMSNorm
+    def forward(self, x):
+        eps = self.eps if self.eps is not None else torch.finfo(x.dtype).eps
+        x_fp32 = x.float()
+        out = x_fp32 * torch.rsqrt(x_fp32.pow(2).mean(-1, keepdim=True) + eps)
+        out = out.to(x.dtype)
+        return out * self.weight if self.weight is not None else out
+
+    for m in model.modules():
+        if isinstance(m, torch.nn.RMSNorm):
+            m.forward = types.MethodType(forward, m)
+
+
 def add_output_clippings_for_fp16(model):
     for b in model.transformer_blocks:
         b.forward = transformer_block_clip_wrapper(b.forward)
@@ -434,6 +450,7 @@ def get_flux_transformer_model(local_dir,
         model = FluxTransformer2DModel.from_pretrained(hf_model_path,
                                                        subfolder=model_dir,
                                                        torch_dtype=torch_dtype)
+        use_exportable_rms_norm(model)
 
         if fp16:
             print("applying fp16 clip workarounds to transformer")
