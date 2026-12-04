@@ -9,7 +9,7 @@ To run the console application, follow these steps below.
 Setup python environment
 
 ```bash
-# this will require the python venv to installed (e.g. apt install python3.8-venv)
+# this will require the python venv to installed (e.g. apt install python3.10-venv)
 python3 -m venv sd_venv
 . sd_venv/bin/activate
 ```
