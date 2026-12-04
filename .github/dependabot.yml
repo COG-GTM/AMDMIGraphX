@@ -27,3 +27,41 @@ updates:
     directory: "/"
     schedule:
       interval: "daily"
+  - package-ecosystem: "pip"
+    directories:
+      - "/tools"
+      - "/tools/model_zoo/test_generator"
+      - "/tools/ort"
+      - "/test/py"
+      - "/examples/diffusion/python_controlnet_canny_sd_15"
+      - "/examples/diffusion/python_flux"
+      - "/examples/diffusion/python_stable_diffusion_21"
+      - "/examples/diffusion/python_stable_diffusion_3"
+      - "/examples/diffusion/python_stable_diffusion_xl"
+      - "/examples/nlp/python_bert_squad"
+      - "/examples/nlp/python_rnnt"
+      - "/examples/transformers/python_llama2"
+      - "/examples/transformers/python_whisper"
+      - "/examples/vision/python_nfnet"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      pip-minor-patch:
+        update-types: ["minor", "patch"]
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      github-actions-minor-patch:
+        update-types: ["minor", "patch"]
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      docker-minor-patch:
+        update-types: ["minor", "patch"]
