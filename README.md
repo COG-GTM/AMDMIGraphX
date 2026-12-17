@@ -212,15 +212,23 @@ Documentation is built using [Doxygen](http://www.stack.nl/~dimitri/doxygen/down
 
 Run the steps below to build documentation locally.
 
+The documentation requirements need Python 3.11.5 or newer (3.12 recommended).
+
 ```bash
+python3.12 -m venv .venv
+
+source .venv/bin/activate
+
 cd docs
 
-pip3 install -r sphinx/requirements.txt
+pip install -r sphinx/requirements.txt
 
-python3 -m sphinx -T -E -b html -d _build/doctrees -D language=en . _build/html
+python -m sphinx -T -E -b html -d _build/doctrees -D language=en . _build/html
 ```
 
-Depending on your setup `sudo` may be required for the pip install.
+Keep the virtual environment activated when configuring CMake so `make doc` finds `sphinx-build`.
+
+In the Ubuntu Docker images (`Dockerfile`, `hip-clang.docker`, `tools/docker/ubuntu_2204.dockerfile`) the documentation requirements are already installed in `/opt/docs-venv`, which is on `PATH`; use `/opt/docs-venv/bin/python -m sphinx ...` there.
 
 ## Formatting the code
 

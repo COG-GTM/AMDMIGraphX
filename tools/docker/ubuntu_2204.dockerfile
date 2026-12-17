@@ -87,9 +87,11 @@ RUN test -f /usr/local/hash || exit 1
 # Install yapf
 RUN pip3 install yapf==0.28.0
 
-# Install doc requirements
+# Install doc requirements in a Python 3.12 venv (docs need Python >= 3.11.5, Ubuntu 22.04 ships 3.10)
+RUN add-apt-repository -y ppa:deadsnakes/ppa && apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3.12 python3.12-venv && rm -rf /var/lib/apt/lists/*
 ADD docs/sphinx/requirements.txt /doc-requirements.txt
-RUN pip3 install -r /doc-requirements.txt
+RUN python3.12 -m venv /opt/docs-venv && /opt/docs-venv/bin/pip install -r /doc-requirements.txt
+ENV PATH="${PATH}:/opt/docs-venv/bin"
 
 # Install latest ccache version
 RUN cget -p $PREFIX install facebook/zstd@v1.4.5 -X subdir -DCMAKE_DIR=build/cmake
