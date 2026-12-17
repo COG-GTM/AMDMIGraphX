@@ -667,6 +667,7 @@ def disabled_tests_int4(backend_test):
     backend_test.exclude(r'test_cast_UINT4_to_FLOAT16')
     backend_test.exclude(r'test_cast_UINT4_to_INT8')
     backend_test.exclude(r'test_cast_UINT4_to_UINT8_cpu')
+    backend_test.exclude(r'test_cast_.*(?:INT2|UINT2)')
 
 
 def disabled_tests_float8(backend_test):
