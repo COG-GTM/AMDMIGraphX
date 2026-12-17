@@ -284,7 +284,7 @@ traitlets==5.14.3
     #   matplotlib-inline
     #   nbclient
     #   nbformat
-typing-extensions==4.13.2
+typing-extensions==4.15.0
     # via
     #   ipython
     #   myst-nb
