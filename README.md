@@ -215,16 +215,18 @@ Run the steps below to build documentation locally.
 The documentation requirements need Python 3.11.5 or newer (3.12 recommended).
 
 ```bash
-cd docs
-
 python3.12 -m venv .venv
 
-.venv/bin/pip install -r sphinx/requirements.txt
+source .venv/bin/activate
 
-.venv/bin/python -m sphinx -T -E -b html -d _build/doctrees -D language=en . _build/html
+cd docs
+
+pip install -r sphinx/requirements.txt
+
+python -m sphinx -T -E -b html -d _build/doctrees -D language=en . _build/html
 ```
 
-In the MIGraphX Docker images the documentation requirements are already installed in `/opt/docs-venv`, so run `/opt/docs-venv/bin/python -m sphinx ...` instead.
+Keep the virtual environment activated when configuring CMake so `make doc` finds `sphinx-build`.
 
 ## Formatting the code
 
