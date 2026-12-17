@@ -32,7 +32,7 @@ Get models:
 
 Make sure you have permission to download and use stabilityai/stable-diffusion-3.
 ```bash
-huggingface-cli login
+hf auth login
 ```
 
 Export the models to onnx. 

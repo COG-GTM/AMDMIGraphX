@@ -353,8 +353,12 @@ def transformer_block_clip_wrapper(fn):
 
 def single_transformer_block_clip_wrapper(fn):
     def new_forward(*args, **kwargs):
-        hidden_states = fn(*args, **kwargs)
-        return hidden_states.clip(-65504, 65504)
+        out = fn(*args, **kwargs)
+        if isinstance(out, tuple):
+            encoder_hidden_states, hidden_states = out
+            return (encoder_hidden_states.clip(-65504, 65504),
+                    hidden_states.clip(-65504, 65504))
+        return out.clip(-65504, 65504)
 
     return new_forward
 

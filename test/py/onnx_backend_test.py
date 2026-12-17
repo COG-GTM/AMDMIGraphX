@@ -652,9 +652,11 @@ def disabled_tests_int4(backend_test):
     # quantizelinear
     backend_test.exclude(r'test_quantizelinear_int4')
     backend_test.exclude(r'test_quantizelinear_uint4')
-    # dequantizelinear
+    # dequantizelinear / quantizelinear
     backend_test.exclude(r'test_dequantizelinear_int4')
     backend_test.exclude(r'test_dequantizelinear_uint4')
+    backend_test.exclude(r'test_dequantizelinear_.*(?:int2|uint2)')
+    backend_test.exclude(r'test_quantizelinear_.*(?:int2|uint2)')
     # cast
     backend_test.exclude(r'test_cast_FLOAT16_to_UINT4')
     backend_test.exclude(r'test_cast_FLOAT16_to_INT4')
@@ -667,6 +669,7 @@ def disabled_tests_int4(backend_test):
     backend_test.exclude(r'test_cast_UINT4_to_FLOAT16')
     backend_test.exclude(r'test_cast_UINT4_to_INT8')
     backend_test.exclude(r'test_cast_UINT4_to_UINT8_cpu')
+    backend_test.exclude(r'test_cast_.*(?:INT2|UINT2|FLOAT8E8M0)')
 
 
 def disabled_tests_float8(backend_test):

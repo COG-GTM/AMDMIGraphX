@@ -1,5 +1,5 @@
 transformers
-diffusers==0.34.0
+diffusers==0.38.0
 sentencepiece
 accelerate
 onnx
