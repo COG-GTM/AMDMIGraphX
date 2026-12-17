@@ -228,6 +228,8 @@ python -m sphinx -T -E -b html -d _build/doctrees -D language=en . _build/html
 
 Keep the virtual environment activated when configuring CMake so `make doc` finds `sphinx-build`.
 
+In the Ubuntu Docker images (`Dockerfile`, `hip-clang.docker`, `tools/docker/ubuntu_2204.dockerfile`) the documentation requirements are already installed in `/opt/docs-venv`, which is on `PATH`; use `/opt/docs-venv/bin/python -m sphinx ...` there.
+
 ## Formatting the code
 
 All the code is formatted using clang-format. To format a file, use:
